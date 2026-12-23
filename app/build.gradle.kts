@@ -19,7 +19,14 @@ android {
     val ksPath = System.getenv("KEYSTORE_PATH")
     signingConfigs {
         getByName("debug") {
-            enableV1Signing = true
+            // Fixed key (decoded from examsov.keystore.b64 by CI) so every build has the same signature.
+            val fixed = file("examsov.keystore")
+            if (fixed.exists()) {
+                storeFile = fixed
+                storePassword = "android"
+                keyAlias = "examsov"
+                keyPassword = "android"
+            }
             enableV2Signing = true
             enableV3Signing = true
         }
@@ -29,9 +36,6 @@ android {
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
             }
         }
     }

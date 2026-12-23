@@ -26,6 +26,9 @@ jobs:
           ls "$ANDROID_HOME" || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
+      - name: Decode fixed signing key
+        run: base64 -d app/examsov.keystore.b64 > app/examsov.keystore
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -70,8 +73,8 @@ jobs:
           ls -l EXAM-SOVEREIGN-AI.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/apksigner" verify --verbose --print-certs EXAM-SOVEREIGN-AI.apk | tee /tmp/sig.txt
-          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/sig.txt
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/sig.txt
+          grep -q "CN=Exam Sovereign AI" /tmp/sig.txt
           "$BT/aapt2" dump badging EXAM-SOVEREIGN-AI.apk | head -3
 
       - name: Build signed release APK (only if signing secrets exist)
@@ -100,5 +103,5 @@ jobs:
         with:
           tag_name: v0.1.${{ github.run_number }}
           name: Exam Sovereign AI v0.1.${{ github.run_number }}
-          body: Debug build signed with v1+v2+v3 signatures. See README for implemented vs. pending features.
+          body: Debug build signed with one fixed key (v2+v3). Uninstall any older version first, then install this one. See README for implemented vs. pending features.
           files: EXAM-SOVEREIGN-AI*.apk
